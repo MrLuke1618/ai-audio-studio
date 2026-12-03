@@ -1,39 +1,56 @@
 import React, { useMemo, useContext } from 'react';
 import { LanguageContext } from '../contexts/LanguageContext';
 import { translations } from '../translations';
+import { FooterWatermark } from '../bridge';
 
 const Footer: React.FC = () => {
-    const { language } = useContext(LanguageContext);
-    const quotes = translations.quotes;
+  const { language } = useContext(LanguageContext);
+  const quotes = translations.quotes;
 
-    const randomQuote = useMemo(() => {
-        const index = Math.floor(Math.random() * quotes.length);
-        return quotes[index][language];
-    }, [language, quotes]);
+  const randomQuote = useMemo(() => {
+    const index = Math.floor(Math.random() * quotes.length);
+    return quotes[index][language];
+  }, [language, quotes]);
 
-    return (
-        <footer className="p-4 border-t bg-gray-950 border-gray-800 text-gray-400 text-sm">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
-                <div className="flex items-center space-x-4">
-                    <p className="copyright-text">&copy; 2025 MrLuke1618. All rights reserved.</p>
-                    <div className="social-icons flex space-x-4">
-                        <a href="https://www.youtube.com/@luke1618gamer" target="_blank" aria-label="YouTube" className="hover:text-purple-500 transition-colors">
-                            <i className="fab fa-youtube"></i>
-                        </a>
-                        <a href="https://www.tiktok.com/@hoangcao2704" target="_blank" aria-label="TikTok" className="hover:text-purple-500 transition-colors">
-                            <i className="fab fa-tiktok"></i>
-                        </a>
-                        <a href="https://www.linkedin.com/in/hoangminhcao" target="_blank" aria-label="LinkedIn" className="hover:text-purple-500 transition-colors">
-                            <i className="fab fa-linkedin"></i>
-                        </a>
-                    </div>
-                </div>
-                <div className="quote-container text-center md:text-right max-w-sm hidden lg:block">
-                    <p className="italic">"{randomQuote}"</p>
-                </div>
-            </div>
-        </footer>
-    );
+  return (
+    <div className="mt-auto border-t border-[#263248] bg-[#090D16]">
+      <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="flex items-center gap-3">
+          <a
+            href="https://www.youtube.com/@luke1618gamer"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="YouTube"
+            className="hover:text-amber-400 transition-colors"
+          >
+            YouTube
+          </a>
+          <span className="text-[#263248]">·</span>
+          <a
+            href="https://www.tiktok.com/@hoangcao2704"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+            className="hover:text-cyan-400 transition-colors"
+          >
+            TikTok
+          </a>
+          <span className="text-[#263248]">·</span>
+          <a
+            href="https://www.linkedin.com/in/hoangminhcao"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="hover:text-amber-400 transition-colors"
+          >
+            LinkedIn
+          </a>
+        </div>
+        <p className="italic text-slate-300 max-w-md truncate">&ldquo;{randomQuote}&rdquo;</p>
+      </div>
+      <FooterWatermark pipeline="A" appLabel="Step 4 · Audio Console, VO & Subtitles" />
+    </div>
+  );
 };
 
 export default Footer;

@@ -24,13 +24,21 @@ interface BatchResult {
     results: SubtitleResult;
 }
 
-const SubtitleGenerator: React.FC = () => {
+interface SubtitleGeneratorProps {
+  initialScript?: string;
+  onSubtitlesGenerated?: (srt: string) => void;
+}
+
+const SubtitleGenerator: React.FC<SubtitleGeneratorProps> = ({
+  initialScript = '',
+  onSubtitlesGenerated,
+}) => {
   const { language: currentLanguage } = useContext(LanguageContext);
   const t = translations.subtitleGenerator;
   const t_export = translations.exportButtons;
 
 
-  const [transcript, setTranscript] = useState<string>('');
+  const [transcript, setTranscript] = useState<string>(initialScript);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['Spanish']);
   const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -42,6 +50,12 @@ const SubtitleGenerator: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeAccordion, setActiveAccordion] = useState<number | null>(0);
   const [activeTab, setActiveTab] = useState<string>('Spanish');
+
+  React.useEffect(() => {
+    if (initialScript) {
+      setTranscript(initialScript);
+    }
+  }, [initialScript]);
 
   const handleLanguageToggle = (lang: string) => {
     const newLangs = selectedLanguages.includes(lang) ? selectedLanguages.filter(l => l !== lang) : [...selectedLanguages, lang];
@@ -95,6 +109,9 @@ const SubtitleGenerator: React.FC = () => {
                  try {
                     const result = await generateSubtitles(currentTranscript, lang);
                     transcriptResult[lang] = result;
+                    if (i === 0 && lang === selectedLanguages[0]) {
+                        onSubtitlesGenerated?.(result);
+                    }
                     batchSuccess = true;
                  } catch (err: any) {
                     transcriptResult[lang] = { error: err.message };

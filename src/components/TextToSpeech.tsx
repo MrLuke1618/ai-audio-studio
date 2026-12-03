@@ -8,7 +8,7 @@ import { MagicWandIcon } from './icons/MagicWandIcon';
 import { LanguageContext } from '../contexts/LanguageContext';
 import { translations } from '../translations';
 
-const VOICE_PROFILES = ['Aria (Female, US)', 'Leo (Male, UK)', 'Nova (Female, AU)', 'Atlas (Male, US - Deep)', 'Lily (Child, US)', 'Omar (Male, Arabic)', 'Kenji (Male, Japanese)'];
+const VOICE_PROFILES = ['Aria (Female, US)', 'Leo (Male, UK)', 'Nova (Female, AU)', 'Atlas (Male, US Deep)', 'Lily (Child, US)', 'Omar (Male, Arabic)', 'Kenji (Male, Japanese)'];
 const EMOTIONAL_STYLES = ['Neutral', 'Cheerful', 'Sad', 'Angry', 'Professional', 'Whispering', 'Excited'];
 const VOICE_EFFECTS = ['None', 'Radio', 'Telephone', 'Echo Chamber', 'Stadium Announcer', 'Robot'];
 
@@ -38,22 +38,43 @@ const WaveformVisualizer: React.FC = () => {
 };
 
 
-const TextToSpeech: React.FC = () => {
+interface TextToSpeechProps {
+    initialScript?: string;
+    onScriptSync?: (next: string) => void;
+    savedResult?: TTSGenerationResult | null;
+    onResultChange?: (next: TTSGenerationResult | null) => void;
+}
+
+const TextToSpeech: React.FC<TextToSpeechProps> = ({
+    initialScript = '',
+    onScriptSync,
+    savedResult,
+    onResultChange,
+}) => {
     const { language } = useContext(LanguageContext);
     const t = translations.textToSpeech;
 
-    const [text, setText] = useState<string>('');
+    const [text, setText] = useState<string>(initialScript);
     const [voice, setVoice] = useState<string>(VOICE_PROFILES[0]);
     const [emotion, setEmotion] = useState<string>(EMOTIONAL_STYLES[0]);
     const [voiceEffect, setVoiceEffect] = useState<string>(VOICE_EFFECTS[0]);
     const [speed, setSpeed] = useState<number>(1);
     const [pitch, setPitch] = useState<number>(0);
 
-    const [result, setResult] = useState<TTSGenerationResult | null>(null);
+    const [localResult, setLocalResult] = useState<TTSGenerationResult | null>(savedResult ?? null);
+    const result = savedResult !== undefined ? savedResult : localResult;
+    const setResult = (next: TTSGenerationResult | null) => {
+        setLocalResult(next);
+        onResultChange?.(next);
+    };
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [isSuggesting, setIsSuggesting] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+
+    React.useEffect(() => {
+        setText(initialScript);
+    }, [initialScript]);
 
     const handleSuggestScript = async () => {
         setIsSuggesting(true);
@@ -61,6 +82,7 @@ const TextToSpeech: React.FC = () => {
         try {
             const suggestion = await generateTTScriptSuggestion();
             setText(suggestion);
+            onScriptSync?.(suggestion);
         } catch (e: any) {
             setError(e.message || "Failed to get suggestion.");
         } finally {
@@ -136,7 +158,10 @@ const TextToSpeech: React.FC = () => {
                         <textarea
                             id="script"
                             value={text}
-                            onChange={(e) => setText(e.target.value)}
+                            onChange={(e) => {
+                                setText(e.target.value);
+                                onScriptSync?.(e.target.value);
+                            }}
                             placeholder={t.textPlaceholder[language]}
                             className="w-full h-48 p-4 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500"
                         />

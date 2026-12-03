@@ -22,12 +22,20 @@ interface DubbingResult {
     error: string | null;
 }
 
-const DubbingStudio: React.FC = () => {
+interface DubbingStudioProps {
+  initialScript?: string;
+  onDubbedOutput?: (dubbedText: string) => void;
+}
+
+const DubbingStudio: React.FC<DubbingStudioProps> = ({
+  initialScript = '',
+  onDubbedOutput,
+}) => {
   const { language: currentLanguage } = useContext(LanguageContext);
   const t = translations.dubbingStudio;
   const t_export = translations.exportButtons;
 
-  const [script, setScript] = useState<string>('');
+  const [script, setScript] = useState<string>(initialScript);
   const [language, setLanguage] = useState<string>('Spanish');
   const [tone, setTone] = useState<string>('Default');
   const [results, setResults] = useState<DubbingResult[]>([]);
@@ -42,6 +50,12 @@ const DubbingStudio: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const voiceFileInputRef = useRef<HTMLInputElement>(null);
   const [activeAccordion, setActiveAccordion] = useState<number | null>(0);
+
+  React.useEffect(() => {
+    if (initialScript) {
+      setScript(initialScript);
+    }
+  }, [initialScript]);
 
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -83,6 +97,9 @@ const DubbingStudio: React.FC = () => {
             try {
                 const result = await generateDubbingScript(currentScript, language, tone, voiceSampleName);
                 newResults.push({ source: currentScript, dubbedScript: result, error: null });
+                if (i === 0) {
+                    onDubbedOutput?.(result);
+                }
                 successfulJobs++;
             } catch (err: any) {
                 newResults.push({ source: currentScript, dubbedScript: null, error: err.message });

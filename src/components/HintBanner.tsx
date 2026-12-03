@@ -25,18 +25,18 @@ export const HintBanner: React.FC = () => {
     }
 
     return (
-        <div className="bg-gray-800/50 border border-purple-500/30 rounded-lg p-4 relative flex items-start space-x-4">
+        <div className="bg-[#111827] border border-amber-500/40 rounded-xl p-4 relative flex items-start gap-3">
             <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-purple-600/50 rounded-lg flex items-center justify-center">
-                    <span className="text-xl">💡</span>
+                <div className="w-9 h-9 bg-amber-500/15 border border-amber-400/50 rounded-lg flex items-center justify-center text-amber-300 font-bold text-xs">
+                    TIP
                 </div>
             </div>
-            <div className="flex-grow">
-                <h3 className="text-lg font-bold text-purple-400">{t.title[language]}</h3>
-                <p className="text-sm text-gray-300 mt-1">{t.p1[language]} {t.p2[language]}</p>
+            <div className="flex-grow pr-6">
+                <h3 className="text-sm font-bold text-amber-300">{t.title[language]}</h3>
+                <p className="text-xs text-slate-300 mt-1">{t.p1[language]} {t.p2[language]}</p>
             </div>
-            <button onClick={handleDismiss} className="absolute top-3 right-3 p-1 text-gray-400 hover:text-white transition-colors" aria-label="Dismiss hint">
-                <XIcon className="w-5 h-5" />
+            <button onClick={handleDismiss} className="absolute top-3 right-3 p-1 text-slate-400 hover:text-white transition-colors" aria-label="Dismiss hint">
+                <XIcon className="w-4 h-4" />
             </button>
         </div>
     );

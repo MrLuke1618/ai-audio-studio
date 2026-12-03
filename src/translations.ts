@@ -373,13 +373,13 @@ export const translations = {
     errorPromptRequired: { en: 'Please provide a description for the sound effect.', vi: 'Vui lòng cung cấp mô tả cho hiệu ứng âm thanh.' },
   },
   quotes: [
-    { en: "The ear is the only true writer and the only true reader. - Robert Frost", vi: "Đôi tai là nhà văn và độc giả đích thực duy nhất. - Robert Frost" },
-    { en: "Sound is the vocabulary of nature. - Pierre Schaeffer", vi: "Âm thanh là từ vựng của thiên nhiên. - Pierre Schaeffer" },
-    { en: "The music is not in the notes, but in the silence between. - Wolfgang Amadeus Mozart", vi: "Âm nhạc không nằm trong những nốt nhạc, mà trong sự im lặng giữa chúng. - Wolfgang Amadeus Mozart" },
-    { en: "Great sound can make a good movie great. - Walter Murch", vi: "Âm thanh tuyệt vời có thể biến một bộ phim hay thành một bộ phim tuyệt tác. - Walter Murch" },
-    { en: "Without music, life would be a mistake. - Friedrich Nietzsche", vi: "Không có âm nhạc, cuộc sống sẽ là một sai lầm. - Friedrich Nietzsche" },
-    { en: "Sound is 50 percent of the movie-going experience. - George Lucas", vi: "Âm thanh chiếm 50 phần trăm trải nghiệm xem phim. - George Lucas" },
-    { en: "Good audio doesn't make a video great, but bad audio will always ruin it. - Unknown", vi: "Âm thanh tốt không làm video trở nên tuyệt vời, nhưng âm thanh tồi sẽ luôn phá hỏng nó. - Vô danh" },
-    { en: "Creativity is intelligence having fun. - Albert Einstein", vi: "Sáng tạo là trí thông minh đang vui đùa. - Albert Einstein" }
+    { en: "The ear is the only true writer and the only true reader. (Robert Frost)", vi: "Đôi tai là nhà văn và độc giả đích thực duy nhất. (Robert Frost)" },
+    { en: "Sound is the vocabulary of nature. (Pierre Schaeffer)", vi: "Âm thanh là từ vựng của thiên nhiên. (Pierre Schaeffer)" },
+    { en: "The music is not in the notes, but in the silence between. (Wolfgang Amadeus Mozart)", vi: "Âm nhạc không nằm trong những nốt nhạc, mà trong sự im lặng giữa chúng. (Wolfgang Amadeus Mozart)" },
+    { en: "Great sound can make a good movie great. (Walter Murch)", vi: "Âm thanh tuyệt vời có thể biến một bộ phim hay thành một bộ phim tuyệt tác. (Walter Murch)" },
+    { en: "Without music, life would be a mistake. (Friedrich Nietzsche)", vi: "Không có âm nhạc, cuộc sống sẽ là một sai lầm. (Friedrich Nietzsche)" },
+    { en: "Sound is 50 percent of the movie experience. (George Lucas)", vi: "Âm thanh chiếm 50 phần trăm trải nghiệm xem phim. (George Lucas)" },
+    { en: "Good audio elevates every frame, while poor audio ruins the story.", vi: "Âm thanh tốt nâng tầm từng khung hình, còn âm thanh kém sẽ phá hỏng câu chuyện." },
+    { en: "Creativity is intelligence having fun. (Albert Einstein)", vi: "Sáng tạo là trí thông minh đang vui đùa. (Albert Einstein)" }
   ],
 };

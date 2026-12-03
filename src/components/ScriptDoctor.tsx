@@ -27,19 +27,30 @@ const ScoreMeter: React.FC<{ score: number, language: 'en' | 'vi' }> = ({ score,
 }
 
 
-const ScriptDoctor: React.FC = () => {
+interface ScriptDoctorProps {
+    initialScript?: string;
+    onScriptSync?: (next: string) => void;
+}
+
+const ScriptDoctor: React.FC<ScriptDoctorProps> = ({ initialScript = '', onScriptSync }) => {
     const { language } = useContext(LanguageContext);
     const t = translations.scriptDoctor;
     const t_export = translations.exportButtons;
 
 
-    const [script, setScript] = useState<string>('');
+    const [script, setScript] = useState<string>(initialScript);
     const [scriptType, setScriptType] = useState<string>('YouTube Video');
     const [focus, setFocus] = useState<string>('Engagement & Hook');
     const [result, setResult] = useState<ScriptAnalysisResult | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+
+    React.useEffect(() => {
+        if (initialScript) {
+            setScript(initialScript);
+        }
+    }, [initialScript]);
 
     const handleSubmit = async () => {
         if (!script.trim()) {
@@ -153,7 +164,10 @@ ${result.dialoguePolish.map(d => `${blockquote(d.original)}\n${li}${d.polished}`
                         <textarea
                             id="script"
                             value={script}
-                            onChange={(e) => setScript(e.target.value)}
+                            onChange={(e) => {
+                                setScript(e.target.value);
+                                onScriptSync?.(e.target.value);
+                            }}
                             placeholder={t.scriptPlaceholder[language]}
                             className="w-full h-64 p-4 bg-gray-800 border border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500"
                         />
