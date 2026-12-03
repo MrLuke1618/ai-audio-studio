@@ -107,7 +107,7 @@ export const ECOSYSTEM_APPS: readonly EcosystemAppMeta[] = [
     role: "Director's Lightbox & Shot Planner",
     defaultMissionType: 'storyboard-plan',
     liveUrl: 'https://mrluke1618.github.io/storyboard-ai/',
-    cloudflareUrl: 'https://storyboard-ai.pages.dev/',
+    cloudflareUrl: 'https://storyboard-ai-8yd.pages.dev/',
     githubUrl: 'https://github.com/MrLuke1618/storyboard-ai',
     nextAppId: 'ai-audio-studio',
     prevAppId: 'shopify-growth-video-idea-generator-v2',
