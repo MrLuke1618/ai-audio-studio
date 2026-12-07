@@ -11,7 +11,6 @@ import { LayersIcon } from './icons/LayersIcon';
 import { SoundWaveIcon } from './icons/SoundWaveIcon';
 import { LanguageContext } from '../contexts/LanguageContext';
 import { translations } from '../translations';
-import { HintBanner } from './HintBanner';
 
 interface DashboardProps {
   setActiveTool: (tool: Tool) => void;
@@ -135,54 +134,101 @@ const Dashboard: React.FC<DashboardProps> = ({ setActiveTool }) => {
     { label: t.statSubtitle[language], value: stats.subtitle, color: 'text-emerald-400' },
   ];
 
+  const [page, setPage] = useState(0);
+  const CARDS_PER_PAGE = 6;
+  const totalPages = Math.max(1, Math.ceil(toolCards.length / CARDS_PER_PAGE));
+  const visibleCards = toolCards.slice(page * CARDS_PER_PAGE, page * CARDS_PER_PAGE + CARDS_PER_PAGE);
+
   return (
-    <div className="space-y-8">
-      <div className="bg-[#111827] border border-[#263248] rounded-xl p-6">
-        <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-          Pipeline A · Step 4 of 5
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-50 mt-1">
-          {t.welcome[language]}
-        </h1>
-        <p className="text-slate-300 mt-2 text-sm max-w-3xl">{t.description[language]}</p>
+    <div className="h-full min-h-0 flex flex-col justify-between gap-2.5 overflow-hidden">
+      <div className="shrink-0 bg-[#090D16] border border-[#1E293B] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
+            Pipeline A · Step 4 of 5 · Voice &amp; SFX
+          </span>
+          <h1 className="text-lg sm:text-xl font-extrabold text-white truncate">
+            {t.welcome[language]}
+          </h1>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={page <= 0}
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            data-guide="Show the previous page of studio audio tools."
+            className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+          >
+            &lt; Prev
+          </button>
+          <span className="text-xs font-mono text-[#94A3B8]">
+            {page + 1} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages - 1}
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            data-guide="Show the next page of studio audio tools."
+            className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+          >
+            Next &gt;
+          </button>
+        </div>
       </div>
 
-      <HintBanner />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {toolCards.map((card) => (
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 overflow-hidden">
+        {visibleCards.map((card, idx) => (
           <button
             type="button"
             key={card.tool}
             onClick={() => setActiveTool(card.tool)}
-            className="group p-5 bg-[#111827] border border-[#263248] hover:border-amber-400/70 hover:bg-[#1A2333] rounded-xl text-left transition-all duration-150 flex flex-col items-start shadow-sm"
+            data-guide={card.description}
+            className="group p-3.5 bg-[#090D16] border border-[#1E293B] hover:border-[#2DD4BF]/80 hover:bg-[#131B2E] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#2DD4BF]/10 rounded-xl text-left transition-all duration-150 flex flex-col justify-between gap-2 overflow-hidden"
           >
-            <div className="w-full flex items-center justify-between mb-3">
-              <div className="p-2.5 rounded-lg bg-[#090D16] border border-[#263248]">{card.icon}</div>
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
-                {card.badge}
-              </span>
+            <div className="space-y-2 w-full">
+              <div className="w-full flex items-center justify-between">
+                <div className="p-2 rounded-lg bg-[#05070B] border border-[#1E293B] group-hover:border-[#2DD4BF]/50 transition-colors">
+                  {card.icon}
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/35">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse"
+                    style={{ animationDelay: `${idx * 150}ms` }}
+                  />
+                  {card.badge}
+                </span>
+              </div>
+              {/* Live Mini Waveform Strip */}
+              <div className="flex items-end gap-1 h-4 px-2 py-1 rounded bg-[#05070B] border border-[#1E293B]">
+                {[45, 85, 60, 95, 40, 75, 55, 90, 50, 70].map((h, barIdx) => (
+                  <span
+                    key={barIdx}
+                    className="flex-1 rounded-sm bg-[#2DD4BF]/45 group-hover:bg-[#2DD4BF] transition-colors animate-pulse"
+                    style={{ height: `${h}%`, animationDelay: `${barIdx * 90}ms` }}
+                  />
+                ))}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white truncate">{card.title}</h3>
+                <p className="text-[#94A3B8] text-xs line-clamp-2 leading-snug mt-0.5">
+                  {card.description}
+                </p>
+              </div>
             </div>
-            <h3 className="text-base font-bold text-slate-50 mb-1">{card.title}</h3>
-            <p className="text-slate-300 text-xs flex-grow leading-relaxed">{card.description}</p>
-            <span className="mt-3 text-xs font-semibold text-amber-400 group-hover:underline">
+            <span className="text-xs font-bold text-[#2DD4BF] group-hover:translate-x-1 transition-transform">
               {t.openTool[language]} &rarr;
             </span>
           </button>
         ))}
       </div>
 
-      <div>
-        <h2 className="text-lg font-bold text-slate-50 mb-3">{t.statsTitle[language]}</h2>
-        <div className="bg-[#111827] border border-[#263248] rounded-xl p-5">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-4 text-center">
-            {statItems.map((item) => (
-              <div key={item.label} className="p-2 rounded-lg bg-[#090D16] border border-[#263248]">
-                <p className={`text-2xl font-bold ${item.color}`}>{item.value}</p>
-                <p className="text-[11px] text-slate-400 mt-1">{item.label}</p>
-              </div>
-            ))}
-          </div>
+      <div className="shrink-0 bg-[#090D16] border border-[#1E293B] rounded-xl px-3 py-2">
+        <div className="grid grid-cols-3 sm:grid-cols-9 gap-2 text-center">
+          {statItems.map((item) => (
+            <div key={item.label} className="px-1.5 py-1 rounded-lg bg-[#05070B] border border-[#1E293B]">
+              <p className="text-sm font-extrabold text-[#2DD4BF]">{item.value}</p>
+              <p className="text-[10px] text-[#94A3B8] truncate">{item.label}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

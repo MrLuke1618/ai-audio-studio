@@ -11,7 +11,7 @@ import TextToSpeech from './components/TextToSpeech';
 import StemSplitter from './components/StemSplitter';
 import SFXGenerator from './components/SFXGenerator';
 import AudioConsoleDeck from './components/AudioConsoleDeck';
-import Footer from './components/Footer';
+import { EcosystemHudShell } from './components/hud/EcosystemHudShell';
 import { FilmIcon } from './components/icons/FilmIcon';
 import { SparklesIcon } from './components/icons/SparklesIcon';
 import { MicIcon } from './components/icons/MicIcon';
@@ -319,133 +319,176 @@ const App: React.FC = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 font-sans flex flex-col overflow-x-hidden">
-      <EcosystemBar
-        appId="ai-audio-studio"
-        pipeline="A"
-        onBuildHandoff={handleBuildHandoff}
-        onApplyHandoff={handleApplyHandoff}
-        onOpenSandbox={openSandbox}
-      />
+  const [showConsoleDeck, setShowConsoleDeck] = useState(false);
 
-      {/* Compact Responsive Header & Mobile/Tablet Tool Rack */}
-      <header className="bg-[#111827]/95 border-b border-[#263248] sticky top-0 z-30">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#1A2333] border border-amber-400/60 flex items-center justify-center flex-shrink-0">
-              <MicIcon className="w-4 h-4 text-amber-400" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-bold text-slate-50 tracking-wide truncate">
-                AI Audio <span className="text-amber-400">Studio</span>
-              </h1>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Modular Audio Console &amp; Waveform Deck
-              </p>
-            </div>
-          </div>
+  const headerCenter = (
+    <div className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#05070B] p-1">
+      <button
+        type="button"
+        onClick={() => setActiveTool(Tool.DASHBOARD)}
+        data-guide="Return to the Studio Hub overview showing all 9 modular audio tools and job stats."
+        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          activeTool === Tool.DASHBOARD
+            ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+            : 'text-[#CBD5E1] hover:text-white border border-transparent'
+        }`}
+      >
+        Studio Hub
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveTool(Tool.TEXT_TO_SPEECH)}
+        data-guide="Open Text-to-Speech synthesis to generate studio-grade AI voiceovers from your script."
+        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          activeTool === Tool.TEXT_TO_SPEECH
+            ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+            : 'text-[#CBD5E1] hover:text-white border border-transparent'
+        }`}
+      >
+        Voice Synth
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveTool(Tool.SUBTITLE_GENERATOR)}
+        data-guide="Open Subtitle Generator to time-sync SRT and VTT captions with your narration."
+        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          activeTool === Tool.SUBTITLE_GENERATOR
+            ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+            : 'text-[#CBD5E1] hover:text-white border border-transparent'
+        }`}
+      >
+        Subtitles
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveTool(Tool.SFX_GENERATOR)}
+        data-guide="Open Foley & SFX Generator to design custom sound effects and transitions."
+        className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+          activeTool === Tool.SFX_GENERATOR
+            ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+            : 'text-[#CBD5E1] hover:text-white border border-transparent'
+        }`}
+      >
+        SFX
+      </button>
+    </div>
+  );
 
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 hidden sm:inline">
-              {t.language[language]}
-            </span>
-            <div className="flex items-center bg-[#090D16] border border-[#263248] p-0.5 rounded-lg">
-              <button
-                type="button"
-                onClick={() => handleLanguageChange('en')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors ${
-                  language === 'en'
-                    ? 'bg-amber-500 text-[#090D16]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange('vi')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-md transition-colors ${
-                  language === 'vi'
-                    ? 'bg-amber-500 text-[#090D16]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                VI
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile & Tablet Horizontal Tool Rack */}
-        <div className="lg:hidden border-t border-[#263248] px-3 py-2 flex items-center gap-2 overflow-x-auto">
-          {navigationItems.map((item) => {
-            const isActive = activeTool === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTool(item.id)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-amber-500 text-[#090D16]'
-                    : 'bg-[#1A2333] border border-[#263248] text-slate-200'
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </header>
-
-      <div className="flex-1 w-full max-w-[1600px] mx-auto flex min-w-0">
-        {/* Desktop Modular Tool Rack Rail */}
-        <aside className="hidden lg:flex w-64 flex-shrink-0 bg-[#111827] border-r border-[#263248] p-4 flex-col">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 px-2 mb-3">
-            10-Module Audio Rack
-          </div>
-          <nav className="flex flex-col space-y-1.5">
-            {navigationItems.map((item) => {
-              const isActive = activeTool === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTool(item.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all text-left focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
-                    isActive
-                      ? 'bg-amber-500 text-[#090D16] shadow-md shadow-amber-500/20'
-                      : 'text-slate-300 bg-[#090D16]/40 border border-transparent hover:border-[#263248] hover:bg-[#1A2333] hover:text-white'
-                  }`}
-                >
-                  {item.icon}
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* Main Studio Console Workspace */}
-        <main className="flex-1 min-w-0 flex flex-col">
-          <div className="flex-grow p-3 sm:p-6">
-            <AudioConsoleDeck
-              activeTool={activeTool}
-              missionTitle={missionTitle}
-              missionScript={missionScript}
-              srtPreview={srtPreview}
-              language={language}
-              onChangeMissionScript={(next) => setMissionScript(sanitizeSpokenText(next))}
-              onSelectTool={setActiveTool}
-              onExportSrt={handleQuickExportSrt}
-            />
-            {renderActiveTool()}
-          </div>
-          <Footer />
-        </main>
+  const headerRight = (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => setShowConsoleDeck((v) => !v)}
+        data-guide="Toggle the live Waveform & Mission Script Console Deck above the active tool."
+        className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-bold transition ${
+          showConsoleDeck
+            ? 'border-[#2DD4BF] bg-[#2DD4BF]/20 text-[#2DD4BF]'
+            : 'border-[#1E293B] bg-[#05070B] text-[#CBD5E1] hover:text-white'
+        }`}
+      >
+        {showConsoleDeck ? 'Hide Deck' : 'Waveform Deck'}
+      </button>
+      <div className="flex items-center bg-[#05070B] border border-[#1E293B] p-0.5 rounded-lg">
+        <button
+          type="button"
+          onClick={() => handleLanguageChange('en')}
+          data-guide="Switch studio interface labels to English."
+          className={`px-2 py-1 text-xs font-bold rounded-md transition-colors ${
+            language === 'en' ? 'bg-[#2DD4BF] text-[#05070B]' : 'text-[#CBD5E1] hover:text-white'
+          }`}
+        >
+          EN
+        </button>
+        <button
+          type="button"
+          onClick={() => handleLanguageChange('vi')}
+          data-guide="Chuyển giao diện phòng thu sang Tiếng Việt."
+          className={`px-2 py-1 text-xs font-bold rounded-md transition-colors ${
+            language === 'vi' ? 'bg-[#2DD4BF] text-[#05070B]' : 'text-[#CBD5E1] hover:text-white'
+          }`}
+        >
+          VI
+        </button>
       </div>
+    </div>
+  );
+
+  return (
+    <>
+      <EcosystemHudShell
+        title="AI Audio Studio"
+        wing="creator-lab"
+        badgeIcon={<MicIcon className="w-3.5 h-3.5" />}
+        topStrip={
+          <EcosystemBar
+            appId="ai-audio-studio"
+            pipeline="A"
+            onBuildHandoff={handleBuildHandoff}
+            onApplyHandoff={handleApplyHandoff}
+            onOpenSandbox={openSandbox}
+          />
+        }
+        headerCenter={headerCenter}
+        headerRight={headerRight}
+        defaultGuide="Pipeline A Step 4 of 5: Pick any audio module from the rack, generate voiceovers or SFX, and hand off to Creator's Toolbox. Press [P] for Dev Sandbox."
+      >
+        <div className="flex-1 min-h-0 flex gap-3 overflow-hidden">
+          {/* Desktop Modular Tool Rack Rail */}
+          <aside className="hidden lg:flex w-56 flex-shrink-0 bg-[#090D16] border border-[#1E293B] rounded-xl p-3 flex-col justify-between overflow-hidden">
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF] px-2">
+                10-Module Audio Rack
+              </div>
+              <nav className="flex flex-col space-y-1">
+                {navigationItems.map((item) => {
+                  const isActive = activeTool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTool(item.id)}
+                      data-guide={`Switch workspace to ${item.label}.`}
+                      className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold transition-all text-left focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] ${
+                        isActive
+                          ? 'bg-[#2DD4BF] text-[#05070B] shadow-md shadow-[#2DD4BF]/20'
+                          : 'text-[#CBD5E1] bg-[#05070B]/50 border border-transparent hover:border-[#1E293B] hover:bg-[#131B2E] hover:text-white'
+                      }`}
+                    >
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+            <div className="rounded-lg bg-[#05070B] border border-[#1E293B] p-2.5 text-[11px] text-[#94A3B8] font-mono">
+              <span className="text-[#2DD4BF] font-bold">PIPELINE A · STEP 4/5</span>
+              <p className="mt-0.5 text-[10px]">Voice, Foley &amp; Master Rack</p>
+            </div>
+          </aside>
+
+          {/* Main Studio Console Workspace */}
+          <div className="flex-1 min-w-0 h-full min-h-0 flex flex-col gap-2.5 overflow-hidden">
+            {showConsoleDeck && (
+              <div className="shrink-0">
+                <AudioConsoleDeck
+                  activeTool={activeTool}
+                  missionTitle={missionTitle}
+                  missionScript={missionScript}
+                  srtPreview={srtPreview}
+                  language={language}
+                  onChangeMissionScript={(next) => setMissionScript(sanitizeSpokenText(next))}
+                  onSelectTool={setActiveTool}
+                  onExportSrt={handleQuickExportSrt}
+                />
+              </div>
+            )}
+            <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+              {renderActiveTool()}
+            </div>
+          </div>
+        </div>
+      </EcosystemHudShell>
 
       <DevSandboxModal
         appId="ai-audio-studio"
@@ -457,7 +500,7 @@ const App: React.FC = () => {
         onBuildSampleHandoff={() => handleBuildHandoff().payload}
         onInjectHandoff={handleApplyHandoff}
       />
-    </div>
+    </>
   );
 };
 
